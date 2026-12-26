@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070c17" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>XP — مؤقت صالة البلايستيشن</title>
+  <style>
+    :root {
+      --bg: #070c17;
+      --card: #0e1729;
+      --card-2: #080e1a;
+      --border: #1e3256;
+      --text: #eef4ff;
+      --muted: #8ea3c7;
+      --cyan: #38bdf8;
+      --violet: #8b7cf6;
+      --green: #2dd4bf;
+      --danger: #f43f5e;
+      --alarm-bg: #3b240c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 90% 8%, rgba(139, 124, 246, 0.14), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center; font-weight: 800;
+      background: linear-gradient(135deg, rgba(56,189,248,.22), rgba(139,124,246,.22));
+      border: 1px solid rgba(56,189,248,.45);
+      color: var(--cyan);
+    }
+    .title { font-weight: 800; font-size: 16px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .stats { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .pill {
+      font-size: 12px; padding: 5px 10px; border-radius: 999px;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--cyan);
+    }
+    .btn-sm {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 4px; font-weight: 700; cursor: pointer;
+      position: relative;
+    }
+    .tab.active {
+      color: var(--text); border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56,189,248,.35) inset;
+    }
+    .tab.running::after {
+      content: ""; position: absolute; top: 6px; left: 6px;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    }
+    .tab.ringing { background: var(--alarm-bg); border-color: var(--danger); color: #ffd6de; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    input {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
+    }
+    .screen {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 12px; text-align: center;
+    }
+    .clock { font-size: 40px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .cost { font-size: 24px; font-weight: 800; color: var(--green); margin-top: 6px; }
+    .status { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .budget-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .budget-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .budget-row { display: grid; grid-template-columns: 1.3fr auto auto; gap: 8px; align-items: center; }
+    .btn-violet {
+      background: linear-gradient(135deg, #6366f1, var(--violet)); color: #fff;
+      border: 0; border-radius: 12px; padding: 11px 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-muted {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; cursor: pointer;
+    }
+    .actions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; }
+    .btn-start {
+      background: linear-gradient(135deg, #10b981, var(--green)); color: #041311;
+      border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .btn-stop {
+      background: linear-gradient(135deg, #f59e0b, var(--danger)); color: #fff;
+      border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .btn-reset {
+      background: rgba(244,63,94,.16); color: #fda4af; border: 1px solid rgba(244,63,94,.45);
+      border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">XP</div>
+      <div>
+        <div class="title">XP بلايستيشن</div>
+        <div class="sub">مؤقت الجلسات والتكلفة</div>
+      </div>
+    </div>
+    <div class="stats">
+      <button class="btn-sm" id="notifyBtn" type="button">الإشعارات</button>
+      <div class="pill" id="summaryPill">نشط: 0 | الإجمالي: 0.00</div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="الأجهزة"></nav>
+
+  <main class="panel">
+    <input id="nameInput" type="text" placeholder="اسم الجهاز / الجلسة (مثلاً 1 - PS5)" />
+
+    <section class="screen" id="screen">
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="cost" id="cost">0.00</div>
+      <div class="status" id="status">متوقف</div>
+    </section>
+
+    <div class="grid-2">
+      <div>
+        <label for="rateInput">سعر الساعة</label>
+        <input id="rateInput" type="number" min="0" step="100" />
+      </div>
+      <div>
+        <label for="alarmMinInput">منبه (دقيقة)</label>
+        <input id="alarmMinInput" type="number" min="0" step="1" placeholder="اختياري" />
+      </div>
+    </div>
+
+    <section class="budget-box">
+      <div class="budget-head">
+        <span>حساب وقت حسب المبلغ (اختياري)</span>
+        <span id="budgetPreview">الوقت: —</span>
+      </div>
+      <div class="budget-row">
+        <input id="budgetInput" type="number" min="0" step="500" placeholder="مبلغ الزبون (مثلاً 5000)" />
+        <button class="btn-violet" id="applyBudgetAlarmBtn" type="button">تعيين كمنبه</button>
+        <button class="btn-muted" id="clearBudgetBtn" type="button">مسح</button>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn-start" id="toggleBtn" type="button">تشغيل</button>
+      <button class="btn-reset" id="resetBtn" type="button">تصفير</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const COUNT = 6;
+      const STORAGE_KEY = "xp_ps_timers_v1";
+      const DEFAULT_RATE = 12000;
+
+      const makeDefault = (i) => ({
+        name: `جهاز ${i + 1}`,
+        ratePerHour: DEFAULT_RATE,
+        alarmMinutes: null,
+        alarmFired: false,
+        ringing: false,
+        running: false,
+        startedAt: null,
+        elapsedMs: 0
+      });
+
+      function loadTimers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.from({ length: COUNT }, (_, i) => ({ ...makeDefault(i), ...(parsed[i] || {}) }));
+        } catch {
+          return Array.from({ length: COUNT }, (_, i) => makeDefault(i));
+        }
+      }
+
+      let timers = loadTimers();
+      let activeIndex = 0;
+      let audioCtx = null;
+      let beepTimer = null;
+
+      const saveTimers = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(timers)); } catch {}
+      };
+
+      const elapsedNow = (t) => t.elapsedMs + (t.running && t.startedAt ? Date.now() - t.startedAt : 0);
+
+      const fmtClock = (ms) => {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      };
+
+      function unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        } catch {}
+      }
+
+      function playBeep() {
+        try {
+          unlockAudio();
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.value = 0.14;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.22);
+        } catch {}
+      }
+
+      function syncAlarmLoop() {
+        const anyRinging = timers.some((t) => t.ringing);
+        if (anyRinging && !beepTimer) {
+          playBeep();
+          beepTimer = setInterval(playBeep, 1400);
+        } else if (!anyRinging && beepTimer) {
+          clearInterval(beepTimer);
+          beepTimer = null;
+        }
+      }
+
+      function notifySession(index) {
+        const t = timers[index];
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        const body = `انتهى الوقت المحدد لـ ${t.name}`;
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then((reg) => {
+            reg.showNotification("XP بلايستيشن", { body, data: { sessionIndex: index } });
+          }).catch(() => {
+            new Notification("XP بلايستيشن", { body });
+          });
+        } else {
+          new Notification("XP بلايستيشن", { body });
+        }
+      }
+
+      function checkAlarms() {
+        let changed = false;
+        timers.forEach((t, i) => {
+          if (t.running && t.alarmMinutes && !t.alarmFired) {
+            const targetMs = t.alarmMinutes * 60000;
+            if (elapsedNow(t) >= targetMs) {
+              t.alarmFired = true;
+              t.ringing = true;
+              changed = true;
+              notifySession(i);
+            }
+          }
+        });
+        if (changed) {
+          saveTimers();
+          syncAlarmLoop();
+        }
+      }
+
+      function calcBudgetMinutes() {
+        const amount = parseFloat(document.getElementById("budgetInput").value);
+        const rate = Number(timers[activeIndex].ratePerHour) || DEFAULT_RATE;
+        if (!Number.isFinite(amount) || amount <= 0 || rate <= 0) return null;
+        return Math.max(1, Math.round((amount / rate) * 60));
+      }
+
+      function updateBudgetPreview() {
+        const mins = calcBudgetMinutes();
+        const el = document.getElementById("budgetPreview");
+        if (!mins) {
+          el.textContent = "الوقت: —";
+          return;
+        }
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        el.textContent = h ? `الوقت: ${h} س و ${m} د` : `الوقت: ${m} د`;
+      }
+
+      function renderTabs() {
+        const tabsEl = document.getElementById("tabs");
+        tabsEl.innerHTML = "";
+        timers.forEach((t, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = String(i + 1);
+          btn.className = "tab"
+            + (i === activeIndex ? " active" : "")
+            + (t.running ? " running" : "")
+            + (t.ringing ? " ringing" : "");
+          btn.addEventListener("click", () => {
+            activeIndex = i;
+            syncInputs();
+            renderTabs();
+            updateUI();
+          });
+          tabsEl.appendChild(btn);
+        });
+      }
+
+      function syncInputs() {
+        const t = timers[activeIndex];
+        document.getElementById("nameInput").value = t.name;
+        document.getElementById("rateInput").value = String(t.ratePerHour ?? DEFAULT_RATE);
+        document.getElementById("alarmMinInput").value = t.alarmMinutes ? String(t.alarmMinutes) : "";
+        updateBudgetPreview();
+      }
+
+      function updateUI() {
+        const t = timers[activeIndex];
+        const ms = elapsedNow(t);
+        const cost = (ms / 3600000) * (Number(t.ratePerHour) || 0);
+
+        document.getElementById("clock").textContent = fmtClock(ms);
+        document.getElementById("cost").textContent = cost.toFixed(2);
+
+        const statusEl = document.getElementById("status");
+        const screenEl = document.getElementById("screen");
+        const toggleBtn = document.getElementById("toggleBtn");
+
+        if (t.ringing) {
+          statusEl.textContent = "انتهى الوقت! اضغط إيقاف المنبه أو تصفير";
+          screenEl.style.background = "var(--alarm-bg)";
+          toggleBtn.textContent = "إيقاف المنبه";
+          toggleBtn.className = "btn-stop";
+        } else if (t.running) {
+          statusEl.textContent = "قيد التشغيل";
+          screenEl.style.background = "var(--card-2)";
+          toggleBtn.textContent = "إيقاف مؤقت";
+          toggleBtn.className = "btn-stop";
+        } else {
+          statusEl.textContent = ms > 0 ? "متوقف مؤقتاً" : "متوقف";
+          screenEl.style.background = "var(--card-2)";
+          toggleBtn.textContent = "تشغيل";
+          toggleBtn.className = "btn-start";
+        }
+
+        let activeCount = 0;
+        let totalCost = 0;
+        timers.forEach((item) => {
+          if (item.running) activeCount += 1;
+          totalCost += (elapsedNow(item) / 3600000) * (Number(item.ratePerHour) || 0);
+        });
+        document.getElementById("summaryPill").textContent =
+          `نشط: ${activeCount} | الإجمالي: ${totalCost.toFixed(2)}`;
+      }
+
+      function updateNotifyButton() {
+        const btn = document.getElementById("notifyBtn");
+        if (!("Notification" in window)) {
+          btn.textContent = "إشعارات غير مدعومة";
+          return;
+        }
+        if (Notification.permission === "granted") btn.textContent = "الإشعارات مفعّلة";
+        else if (Notification.permission === "denied") btn.textContent = "الإشعارات محظورة";
+        else btn.textContent = "الإشعارات";
+      }
+
+      document.getElementById("nameInput").addEventListener("input", (e) => {
+        timers[activeIndex].name = e.target.value;
+        saveTimers();
+      });
+
+      document.getElementById("rateInput").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        timers[activeIndex].ratePerHour = Number.isFinite(v) && v >= 0 ? v : DEFAULT_RATE;
+        saveTimers();
+        updateBudgetPreview();
+        updateUI();
+      });
+
+      document.getElementById("alarmMinInput").addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        timers[activeIndex].alarmMinutes = Number.isFinite(v) && v > 0 ? v : null;
+        timers[activeIndex].alarmFired = false;
+        saveTimers();
+      });
+
+      document.getElementById("budgetInput").addEventListener("input", updateBudgetPreview);
+
+      document.getElementById("applyBudgetAlarmBtn").addEventListener("click", () => {
+        const mins = calcBudgetMinutes();
+        if (!mins) return;
+        const t = timers[activeIndex];
+        t.alarmMinutes = mins;
+        t.alarmFired = false;
+        document.getElementById("alarmMinInput").value = String(mins);
+        saveTimers();
+        updateUI();
+      });
+
+      document.getElementById("clearBudgetBtn").addEventListener("click", () => {
+        document.getElementById("budgetInput").value = "";
+        updateBudgetPreview();
+      });
+
+      document.getElementById("toggleBtn").addEventListener("click", () => {
+        const t = timers[activeIndex];
+        unlockAudio();
+        if (t.ringing) {
+          t.ringing = false;
+          saveTimers();
+          syncAlarmLoop();
+          renderTabs();
+          updateUI();
+          return;
+        }
+        if (t.running) {
+          t.elapsedMs += Date.now() - t.startedAt;
+          t.startedAt = null;
+          t.running = false;
+        } else {
+          t.startedAt = Date.now();
+          t.running = true;
+          t.alarmFired = false;
+        }
+        saveTimers();
+        renderTabs();
+        updateUI();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        const t = timers[activeIndex];
+        t.running = false;
+        t.startedAt = null;
+        t.elapsedMs = 0;
+        t.alarmFired = false;
+        t.ringing = false;
+        saveTimers();
+        syncAlarmLoop();
+        renderTabs();
+        updateUI();
+      });
+
+      document.getElementById("notifyBtn").addEventListener("click", async () => {
+        if (!("Notification" in window)) return;
+        await Notification.requestPermission();
+        updateNotifyButton();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) saveTimers();
+        else {
+          syncAlarmLoop();
+          renderTabs();
+          updateUI();
+        }
+      });
+
+      window.addEventListener("pagehide", saveTimers);
+
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      syncInputs();
+      updateNotifyButton();
+      renderTabs();
+      updateUI();
+      setInterval(() => {
+        checkAlarms();
+        renderTabs();
+        updateUI();
+      }, 500);
+    })();
+  </script>
+</body>
+</html>
